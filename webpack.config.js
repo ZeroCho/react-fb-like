@@ -1,60 +1,22 @@
 const path = require('path');
-const webpack = require('webpack');
+
 const rules = [
-  { test: /\.jsx?$/, loader: 'babel-loader', exclude: /node_modules/ },
+  { test: /\.jsx?$/, exclude: /node_modules/, use: 'babel-loader' },
 ];
 
-module.exports = [{
-  entry: './src/ReactFBLike.jsx',
+module.exports = [
+  { name: 'library', entry: './src/ReactFBLike.jsx', filename: 'react-fb-like.js' },
+  { name: 'demo', entry: './src/Demo.jsx', filename: 'demo.js' },
+].map(({ name, entry, filename }) => ({
+  name,
+  mode: 'production',
+  entry,
+  devtool: 'source-map',
+  resolve: { extensions: ['.js', '.jsx', '.json'] },
+  module: { rules },
   output: {
     path: path.join(__dirname, 'dist'),
-    filename: 'react-fb-like.js',
-    libraryTarget: 'commonjs2',
+    filename,
+    library: name === 'library' ? { type: 'commonjs2' } : undefined,
   },
-  devtool: 'source-map',
-  module: { rules },
-  resolve: {
-    modules: ['node_modules', 'src'],
-    extensions: ['.json', '.js', '.jsx'],
-  },
-  plugins: [
-    new webpack.LoaderOptionsPlugin({
-      minimize: true,
-    }),
-    new webpack.DefinePlugin({
-      'process.env.NODE_ENV': JSON.stringify('production'),
-    }),
-    new webpack.optimize.UglifyJsPlugin({
-      sourceMap: true,
-      compress: {
-        warnings: false,
-      },
-    }),
-  ]
-}, {
-  entry: './src/Demo.jsx',
-  output: {
-    path: path.join(__dirname, 'dist'),
-    filename: 'demo.js'
-  },
-  resolve: {
-    modules: ['node_modules', 'src'],
-    extensions: ['.json', '.js', '.jsx'],
-  },
-  devtool: 'source-map',
-  module: { rules },
-  plugins: [
-    new webpack.LoaderOptionsPlugin({
-      minimize: true,
-    }),
-    new webpack.DefinePlugin({
-      'process.env.NODE_ENV': JSON.stringify('production'),
-    }),
-    new webpack.optimize.UglifyJsPlugin({
-      sourceMap: true,
-      compress: {
-        warnings: false,
-      },
-    }),
-  ]
-}];
+}));
